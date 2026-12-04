@@ -1,0 +1,13 @@
+{
+  "description": "Default: 128K context, DFlash2 drafter + n-gram, vision on, safe batch sizes",
+  "backend": "vulkan",
+  "ctx": 131072,
+  "kv_type": "q8_0",
+  "vision": true,
+  "reasoning_effort": "medium",
+  "args": [
+    "--spec-type", "draft-dflash,ngram-mod",
+    "-md", "{DFLASH}", "-ngld", "99"
+  ],
+  "fallback": "safe"
+}

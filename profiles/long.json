@@ -1,0 +1,10 @@
+{
+  "description": "256K context (model maximum), n-gram drafting only, vision off to leave memory for KV",
+  "backend": "vulkan",
+  "ctx": 262144,
+  "kv_type": "q8_0",
+  "vision": false,
+  "reasoning_effort": "medium",
+  "args": ["--spec-type", "ngram-mod"],
+  "fallback": "safe"
+}

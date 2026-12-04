@@ -1,0 +1,13 @@
+[Unit]
+Description=llm model owner: keeps the model loaded for llm tui, llm agent and llm ask
+
+[Service]
+Type=simple
+ExecStart=/usr/bin/llm host
+# Exit code 4 means the owner unloaded the model to keep memory free for the system: no restart then.
+# A load error (exit code 1) is not restarted either: it repeats until the cause is fixed.
+Restart=on-abnormal
+RestartSec=10
+
+[Install]
+WantedBy=default.target

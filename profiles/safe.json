@@ -1,0 +1,10 @@
+{
+  "description": "Fallback: 64K context, n-gram only (no neural drafter, avoids open draft-model assert bugs)",
+  "backend": "vulkan",
+  "ctx": 65536,
+  "kv_type": "q8_0",
+  "vision": true,
+  "reasoning_effort": "medium",
+  "args": ["--spec-type", "ngram-mod"],
+  "fallback": null
+}

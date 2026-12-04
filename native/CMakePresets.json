@@ -1,0 +1,43 @@
+{
+  "version": 6,
+  "configurePresets": [
+    {
+      "name": "dev",
+      "displayName": "Release build with Ninja (Arch, or MSYS2 clang64 on Windows)",
+      "generator": "Ninja",
+      "binaryDir": "${sourceDir}/build/dev",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Release",
+        "CMAKE_C_COMPILER": "clang",
+        "CMAKE_CXX_COMPILER": "clang++"
+      }
+    },
+    {
+      "name": "cpu-check",
+      "inherits": "dev",
+      "displayName": "CPU only: compile check where no GPU is reachable (WSL)",
+      "binaryDir": "${sourceDir}/build/cpu-check",
+      "cacheVariables": {"LLM_VULKAN": "OFF"}
+    },
+    {
+      "name": "windows-clang64",
+      "inherits": "dev",
+      "displayName": "Windows: MSYS2 clang64 toolchain (Vulkan headers, loader and glslc from its packages)",
+      "condition": {"type": "equals", "lhs": "${hostSystemName}", "rhs": "Windows"},
+      "environment": {"PATH": "C:/msys64/clang64/bin;$penv{PATH}"}
+    }
+  ],
+  "buildPresets": [
+    {"name": "cpu-check", "configurePreset": "cpu-check"},
+    {"name": "dev", "configurePreset": "dev"},
+    {"name": "windows-clang64", "configurePreset": "windows-clang64"}
+  ],
+  "packagePresets": [
+    {
+      "name": "windows-zip",
+      "displayName": "Windows folder as a zip: llm.exe and README.txt",
+      "configurePreset": "windows-clang64",
+      "generators": ["ZIP"]
+    }
+  ]
+}

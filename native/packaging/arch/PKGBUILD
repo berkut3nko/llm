@@ -1,0 +1,44 @@
+# Builds llm from this source tree: run `makepkg -si` in this folder.
+# The model is not in the package: `llm fetch` downloads it to ~/.local/share/llm/models.
+
+pkgname=llm
+pkgver=0.1.0
+pkgrel=1
+pkgdesc="Local coding agent: one program with the model in-process (llama.cpp, Vulkan)"
+arch=('x86_64')
+license=('LicenseRef-unspecified')
+depends=('gcc-libs' 'glibc' 'vulkan-icd-loader' 'curl' 'zlib' 'openmp'
+         'libx11' 'libxtst' 'libxrandr')
+optdepends=('vulkan-intel: Intel GPU driver (Mesa ANV)'
+            'vulkan-radeon: AMD GPU driver (Mesa RADV)'
+            'shaderc: glslc, for llm shader and llm verify on shader projects'
+            'glslang: glslangValidator, the other shader compiler llm verify knows'
+            'picom: a compositor, so that llm shot captures windows behind others'
+            'git: checkpoints and rollbacks in llm tui')
+makedepends=('cmake' 'ninja' 'clang' 'vulkan-headers' 'spirv-headers' 'shaderc')
+# The llama.cpp release that native/CMakeLists.txt pins, with the same checksum.
+_llama=b12362
+source=("llama.cpp-${_llama}.tar.gz::https://github.com/ggml-org/llama.cpp/archive/refs/tags/${_llama}.tar.gz")
+sha256sums=('54b7fb9f4e064e5aa2e988d180a2527b572ca132237660e5081bd279a974a245')
+
+# This file lives in native/packaging/arch.
+_native="$(realpath "$startdir/../..")"
+
+build() {
+  cmake -S "$_native" -B build -G Ninja \
+    -DCMAKE_BUILD_TYPE=Release \
+    -DCMAKE_INSTALL_PREFIX=/usr \
+    -DCMAKE_C_COMPILER=clang \
+    -DCMAKE_CXX_COMPILER=clang++ \
+    -DFETCHCONTENT_FULLY_DISCONNECTED=ON \
+    -DFETCHCONTENT_SOURCE_DIR_LLAMA_CPP="$srcdir/llama.cpp-${_llama}"
+  cmake --build build
+}
+
+check() {
+  ./build/llm --version
+}
+
+package() {
+  DESTDIR="$pkgdir" cmake --install build --component llm
+}

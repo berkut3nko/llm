@@ -1,0 +1,14 @@
+# Model weights and drafters (tens of GB)
+models/
+*.gguf
+
+# Build output and vendored sources
+native/build/
+native/third_party/
+native/build*.log
+build/
+
+# Runtime output
+logs/
+__pycache__/
+*.pyc

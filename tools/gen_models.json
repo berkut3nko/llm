@@ -1,0 +1,162 @@
+{
+  "_comment": "Generator toolchain manifest (2026-11-16). Paths are relative to the ComfyUI models folder unless 'root' says otherwise. Sizes in bytes are checked after download. 'gated': needs `hf auth login` and the license accepted on the model page.",
+  "licenses": {
+    "_comment": "One entry per model group below; harness/gen copies it into every asset's provenance sidecar. verified=false: the primary license text has not been read yet (docs/gamedev-toolchain.md section 6) - check before shipping.",
+    "flux3-klein": {"id": "FLUX-3-Image-Klein-License", "verified": false, "note": "reported free for commercial use only under about US$5M revenue; fallback FLUX.2 klein 4B is Apache-2.0"},
+    "stable-audio-3": {"id": "Stability-AI-Community-License", "verified": false, "note": "requires registration and attribution ('Powered by Stability AI'); revenue cap"},
+    "trellis2": {"id": "MIT (TRELLIS.2) + DINOv3-License (encoder) + MIT (BiRefNet)", "verified": false, "note": "DINOv3 encoder terms unread"},
+    "birefnet": {"id": "MIT", "verified": false, "note": "BiRefNet background removal; the file is downloaded with the trellis2 group"},
+    "wan22-a14b-t2v": {"id": "Apache-2.0", "verified": false, "note": ""},
+    "ltx-2.5": {"id": "LTX-2-Community-License", "verified": false, "note": "revenue cap"},
+    "qwen3-tts": {"id": "Apache-2.0", "verified": false, "note": ""}
+  },
+  "comfyui": {
+    "url": "https://github.com/Comfy-Org/ComfyUI/releases/download/v0.45.0/ComfyUI_windows_portable_intel.7z",
+    "size": 1503750967,
+    "file": "ComfyUI_windows_portable_intel.7z"
+  },
+  "models": {
+    "trellis2": [
+      {
+        "url": "https://huggingface.co/Comfy-Org/TRELLIS.2/resolve/main/diffusion_models/trellis_2_int8_convrot.safetensors",
+        "dest": "diffusion_models/trellis_2_int8_convrot.safetensors",
+        "size": 5253048192
+      },
+      {
+        "url": "https://huggingface.co/Comfy-Org/Pixal3D/resolve/main/clip_vision/dino_v3_L_naf_fp32.safetensors",
+        "dest": "clip_vision/dino_v3_L_naf_fp32.safetensors",
+        "size": 1215214176
+      },
+      {
+        "url": "https://huggingface.co/Comfy-Org/Pixal3D/resolve/main/vae/trellis_2_shape_vae_bf16.safetensors",
+        "dest": "vae/trellis_2_shape_vae_bf16.safetensors",
+        "size": 1095844024
+      },
+      {
+        "url": "https://huggingface.co/Comfy-Org/Pixal3D/resolve/main/vae/trellis_2_texture_vae_bf16.safetensors",
+        "dest": "vae/trellis_2_texture_vae_bf16.safetensors",
+        "size": 948461364
+      },
+      {
+        "url": "https://huggingface.co/Comfy-Org/BiRefNet/resolve/main/background_removal/birefnet.safetensors",
+        "dest": "background_removal/birefnet.safetensors",
+        "size": 444473596
+      }
+    ],
+    "stable-audio-3": [
+      {
+        "url": "https://huggingface.co/Comfy-Org/stable-audio-3/resolve/main/checkpoints/stable_audio_3_small_sfx.safetensors",
+        "dest": "checkpoints/stable_audio_3_small_sfx.safetensors",
+        "size": 2270384940
+      },
+      {
+        "url": "https://huggingface.co/Comfy-Org/stable-audio-3/resolve/main/checkpoints/stable_audio_3_small_music.safetensors",
+        "dest": "checkpoints/stable_audio_3_small_music.safetensors",
+        "size": 2270384940
+      },
+      {
+        "url": "https://huggingface.co/Comfy-Org/stable-audio-3/resolve/main/text_encoders/t5gemma_b_b_ul2.safetensors",
+        "dest": "text_encoders/t5gemma_b_b_ul2.safetensors",
+        "size": 1187264003
+      }
+    ],
+    "flux3-klein": [
+      {
+        "url": "https://huggingface.co/black-forest-labs/flux-3-image-klein-comfy/resolve/main/diffusion_models/flux3-image-klein-int8-convrot.safetensors",
+        "dest": "diffusion_models/flux3-image-klein-int8-convrot.safetensors",
+        "size": 5827874779,
+        "gated": true
+      },
+      {
+        "url": "https://huggingface.co/black-forest-labs/flux-3-image-klein-comfy/resolve/main/text_encoders/qwen3vl_4b_int8_convrot.safetensors",
+        "dest": "text_encoders/qwen3vl_4b_int8_convrot.safetensors",
+        "size": 4858559240,
+        "gated": true
+      },
+      {
+        "url": "https://huggingface.co/black-forest-labs/flux-3-image-klein-comfy/resolve/main/vae/flux2-vae.safetensors",
+        "dest": "vae/flux2-vae.safetensors",
+        "size": 336211292,
+        "gated": true
+      }
+    ],
+    "qwen3-tts": [
+      {
+        "hf_repo": "Qwen/Qwen3-TTS-12Hz-1.7B-VoiceDesign",
+        "root": "tts",
+        "dest": "Qwen3-TTS-12Hz-1.7B-VoiceDesign",
+        "size": 4520163832
+      },
+      {
+        "hf_repo": "Qwen/Qwen3-TTS-12Hz-1.7B-Base",
+        "root": "tts",
+        "dest": "Qwen3-TTS-12Hz-1.7B-Base",
+        "size": 4544229700
+      }
+    ],
+    "wan22-a14b-t2v": [
+      {
+        "url": "https://huggingface.co/Comfy-Org/Wan_2.1_ComfyUI_repackaged/resolve/main/split_files/text_encoders/umt5_xxl_fp8_e4m3fn_scaled.safetensors",
+        "dest": "text_encoders/umt5_xxl_fp8_e4m3fn_scaled.safetensors",
+        "size": 6735906897
+      },
+      {
+        "url": "https://huggingface.co/Comfy-Org/Wan_2.2_ComfyUI_Repackaged/resolve/main/split_files/diffusion_models/wan2.2_t2v_high_noise_14B_fp8_scaled.safetensors",
+        "dest": "diffusion_models/wan2.2_t2v_high_noise_14B_fp8_scaled.safetensors",
+        "size": 14293923632
+      },
+      {
+        "url": "https://huggingface.co/Comfy-Org/Wan_2.2_ComfyUI_Repackaged/resolve/main/split_files/diffusion_models/wan2.2_t2v_low_noise_14B_fp8_scaled.safetensors",
+        "dest": "diffusion_models/wan2.2_t2v_low_noise_14B_fp8_scaled.safetensors",
+        "size": 14293923632
+      },
+      {
+        "url": "https://huggingface.co/Comfy-Org/Wan_2.2_ComfyUI_Repackaged/resolve/main/split_files/loras/wan2.2_t2v_lightx2v_4steps_lora_v1.1_high_noise.safetensors",
+        "dest": "loras/wan2.2_t2v_lightx2v_4steps_lora_v1.1_high_noise.safetensors",
+        "size": 1226977424
+      },
+      {
+        "url": "https://huggingface.co/Comfy-Org/Wan_2.2_ComfyUI_Repackaged/resolve/main/split_files/loras/wan2.2_t2v_lightx2v_4steps_lora_v1.1_low_noise.safetensors",
+        "dest": "loras/wan2.2_t2v_lightx2v_4steps_lora_v1.1_low_noise.safetensors",
+        "size": 1226977424
+      },
+      {
+        "url": "https://huggingface.co/Comfy-Org/Wan_2.2_ComfyUI_Repackaged/resolve/main/split_files/vae/wan_2.1_vae.safetensors",
+        "dest": "vae/wan_2.1_vae.safetensors",
+        "size": 253815318
+      }
+    ],
+    "ltx-2.5": [
+      {
+        "url": "https://huggingface.co/Lightricks/LTX-2.5/resolve/main/diffusion_models/ltx-2.5-22b-distilled-transformer-comfy-int8-convrot.safetensors",
+        "dest": "diffusion_models/ltx-2.5-22b-distilled-transformer-comfy-int8-convrot.safetensors",
+        "size": 21504034224,
+        "gated": true
+      },
+      {
+        "url": "https://huggingface.co/Lightricks/LTX-2.5/resolve/main/text_encoders/gemma4-12b-with-proj-ltx-2.5-comfy-int8-convrot.safetensors",
+        "dest": "text_encoders/gemma4-12b-with-proj-ltx-2.5-comfy-int8-convrot.safetensors",
+        "size": 15372969374,
+        "gated": true
+      },
+      {
+        "url": "https://huggingface.co/Lightricks/LTX-2.5/resolve/main/vae/ltx-2.5-video-vae-bf16.safetensors",
+        "dest": "vae/ltx-2.5-video-vae-bf16.safetensors",
+        "size": 1472223346,
+        "gated": true
+      },
+      {
+        "url": "https://huggingface.co/Lightricks/LTX-2.5/resolve/main/vae/ltx-2.5-audio-vae-bf16.safetensors",
+        "dest": "vae/ltx-2.5-audio-vae-bf16.safetensors",
+        "size": 364866540,
+        "gated": true
+      },
+      {
+        "url": "https://huggingface.co/Lightricks/LTX-2.5/resolve/main/latent_upscale_models/ltx-2.5-latent-spatial-upscaler-x2-bf16-1.0.safetensors",
+        "dest": "latent_upscale_models/ltx-2.5-latent-spatial-upscaler-x2-bf16-1.0.safetensors",
+        "size": 995778752,
+        "gated": true
+      }
+    ]
+  }
+}
