@@ -7,7 +7,7 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_SCAN_FOR_MODULES OFF)
 
 # ---------------------------------------------------------------- llama.cpp, pinned
-# b12899 (commit 75bfc7de2). Inkling-2 needs b12611 or newer, and its DSpark draft needs b12720 or newer.
+# b13026 (commit 4f96610ea). Qwen4 needs commit 74e7f4465 "model: qwen4" (3 Dec 2026) or newer. Inkling-2 needs b12611 or newer, and its DSpark draft needs b12720 or newer.
 # For offline builds point FETCHCONTENT_SOURCE_DIR_LLAMA_CPP at an unpacked copy (the dev preset does).
 set(BUILD_SHARED_LIBS     OFF CACHE BOOL "" FORCE)
 set(LLAMA_BUILD_COMMON    ON  CACHE BOOL "" FORCE)
@@ -35,8 +35,8 @@ endif()
 
 include(FetchContent)
 FetchContent_Declare(llama_cpp
-    URL https://github.com/ggml-org/llama.cpp/archive/refs/tags/b12899.tar.gz
-    URL_HASH SHA256=3320700da15bb1756c9cbfb9d620070e93828ae8626a30b3b2082d205de8dd8e
+    URL https://github.com/ggml-org/llama.cpp/archive/refs/tags/b13026.tar.gz
+    URL_HASH SHA256=0c937cbac9db9f693bd29b778f88093c4e47dc2360a2fba4da227492f3a05af4
     DOWNLOAD_EXTRACT_TIMESTAMP TRUE)
 FetchContent_MakeAvailable(llama_cpp)
 

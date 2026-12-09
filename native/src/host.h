@@ -50,6 +50,11 @@ public:
     bool complete(const std::string & body, const std::function<bool()> & should_stop, std::string & out);
 
 private:
+    std::string prepare(const std::string & body) const;
+
+    // The Qwen4 chat template takes reasoning_effort only from xhigh, high, low and off, and raises when
+    // enable_thinking disagrees with it; requests are translated to that form (see prepare).
+    bool effort_levels_ = false;
     std::unique_ptr<common_params> params_;
     std::unique_ptr<server_context> ctx_;
     std::unique_ptr<server_routes> routes_;

@@ -456,7 +456,25 @@ report run(const options & opt, const perm::policy & policy, const complete_fn &
 
         json am = {{"role", "assistant"}, {"content", content}};
         if (!reasoning.empty()) am["reasoning_content"] = reasoning;
-        if (has_calls) am["tool_calls"] = msg.at("tool_calls");
+        // A call whose arguments are not a JSON object (cut off at the output limit, or malformed) is kept in the
+        // history with "{}": the chat template parses every earlier call's arguments, and one broken call would
+        // make every later request fail.
+        std::vector<bool> bad_args;
+        if (has_calls) {
+            json calls_copy = msg.at("tool_calls");
+            for (auto & c : calls_copy) {
+                bool bad = false;
+                if (c.contains("function") && c["function"].contains("arguments") && c["function"]["arguments"].is_string()) {
+                    const json a = json::parse_no_throw(c["function"]["arguments"].get<std::string>());
+                    if (a.is_discarded() || !a.is_object()) {
+                        c["function"]["arguments"] = "{}";
+                        bad = true;
+                    }
+                }
+                bad_args.push_back(bad);
+            }
+            am["tool_calls"] = calls_copy;
+        }
         add(am);
         if (!content.empty() && ev.on_text) ev.on_text(content);
 
@@ -490,7 +508,13 @@ report run(const options & opt, const perm::policy & policy, const complete_fn &
                                          : (fn.contains("arguments") ? fn.at("arguments").dump() : std::string("{}"));
             if (ev.on_call) ev.on_call(name, args);
             const auto tool_t0 = steady::now();
-            tools::result r = stop                                 ? tools::result{"(stopped by the user)", true}
+            tools::result r = stop ? tools::result{"(stopped by the user)", true}
+                              : ci < bad_args.size() && bad_args[ci] && finish == "length"
+                                  ? tools::result{"Your reply hit the output limit, so this " + name +
+                                                      " call was cut off and nothing was run. Think less before a call, "
+                                                      "and write a long file in parts: Write the first part, then add "
+                                                      "the rest with Edit, at most about 150 lines per call.",
+                                                  true}
                               : name == "AskUser" && ev.ask_user ? ask(ev, args)
                                                                  : box.call(name, args);
             const double tool_s = secs(steady::now() - tool_t0);

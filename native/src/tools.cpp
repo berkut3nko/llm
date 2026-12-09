@@ -173,7 +173,9 @@ std::string toolbox::rel(const fs::path & p) const {
 result toolbox::call(const std::string & name, const std::string & args_json) {
     const json a = json::parse_no_throw(args_json.empty() ? "{}" : args_json);
     if (a.is_discarded() || !a.is_object()) {
-        return {"The arguments are not a valid JSON object; nothing was run. Send the call again with valid JSON.", true};
+        return {"The arguments are not a valid JSON object; nothing was run. Send the call again with valid JSON. "
+                "If the call wrote a long file, write it in parts (Write the first part, then Edit to add the rest).",
+                true};
     }
     auto s = [&](const char * k) { return a.contains(k) && a.at(k).is_string() ? a.at(k).get<std::string>() : std::string(); };
     auto n = [&](const char * k, long d) { return a.contains(k) && !a.at(k).is_string() && !a.at(k).is_null() ? a.at(k).get<long>() : d; };

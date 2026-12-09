@@ -7,6 +7,7 @@
 #include "server-context.h"
 #include "server-http.h"
 
+#include <cctype>
 #include <cstdio>
 
 namespace llm {
@@ -36,6 +37,12 @@ std::string host::load(const std::vector<std::string> & args, const std::string 
     if (!common_params_parse(int(argv.size()), argv.data(), *params_, LLAMA_EXAMPLE_SERVER)) {
         return "engine arguments were rejected";
     }
+    for (size_t i = 0; i + 1 < args.size(); ++i) {
+        if (args[i] != "-m") continue;
+        std::string name = args[i + 1].substr(args[i + 1].find_last_of("/\\") + 1);
+        for (auto & c : name) c = char(std::tolower(static_cast<unsigned char>(c)));
+        effort_levels_ = name.rfind("qwen4-", 0) == 0;
+    }
     params_->chat_template = chat_template;
     params_->use_jinja = true;
 
@@ -50,6 +57,56 @@ std::string host::load(const std::vector<std::string> & args, const std::string 
     routes_->update_meta(*ctx_);
     loop_ = std::thread([this] { ctx_->start_loop(); });
     return "";
+}
+
+// llama.cpp's chat template parses the arguments of every earlier tool call and throws on one that is not JSON,
+// in a place where the exception ends the process. A request whose history holds such a call (a call cut off at
+// the output limit) gets "{}" in its place before it reaches the engine.
+static std::string repair_tool_args(const std::string & body) {
+    json j = json::parse_no_throw(body);
+    if (j.is_discarded() || !j.is_object() || !j.contains("messages") || !j.at("messages").is_array()) return body;
+    bool changed = false;
+    for (auto & m : j["messages"]) {
+        if (!m.is_object() || !m.contains("tool_calls") || !m.at("tool_calls").is_array()) continue;
+        for (auto & c : m["tool_calls"]) {
+            if (!c.is_object() || !c.contains("function") || !c.at("function").is_object()) continue;
+            auto & f = c["function"];
+            if (!f.contains("arguments") || !f.at("arguments").is_string()) continue;
+            const json a = json::parse_no_throw(f.at("arguments").get<std::string>());
+            if (a.is_discarded() || !a.is_object()) {
+                f["arguments"] = "{}";
+                changed = true;
+            }
+        }
+    }
+    return changed ? j.dump() : body;
+}
+
+// Thinking switches in the form the Qwen4 template accepts: one reasoning_effort from xhigh, high, low or off, and
+// an enable_thinking that agrees with it. "Thinking off" becomes off; medium (llm's default) becomes high. Every request sets the effort
+// itself, so the engine's default kwargs never meet a conflicting enable_thinking.
+static void fit_effort_levels(json & j) {
+    json kw = j.contains("chat_template_kwargs") && j.at("chat_template_kwargs").is_object() ? j.at("chat_template_kwargs")
+                                                                                          : json::object();
+    std::string effort = kw.contains("reasoning_effort") && kw.at("reasoning_effort").is_string()
+                             ? kw.at("reasoning_effort").get<std::string>() : std::string("high");
+    if (effort != "xhigh" && effort != "high" && effort != "low" && effort != "off") effort = "high";
+    if (kw.contains("enable_thinking") && kw.at("enable_thinking").is_boolean()) {
+        if (!kw.at("enable_thinking").get<bool>()) effort = "off";
+        else if (effort == "off") effort = "high";
+    }
+    kw["reasoning_effort"] = effort;
+    kw["enable_thinking"] = effort != "off";  // explicit: the engine otherwise passes enable_thinking=true itself
+    j["chat_template_kwargs"] = kw;
+}
+
+std::string host::prepare(const std::string & body) const {
+    const std::string repaired = repair_tool_args(body);
+    if (!effort_levels_) return repaired;
+    json j = json::parse_no_throw(repaired);
+    if (j.is_discarded() || !j.is_object()) return repaired;
+    fit_effort_levels(j);
+    return j.dump();
 }
 
 static std::string str_or(const json & j, const char * key) {
@@ -109,8 +166,13 @@ std::string host::chat(const std::string & body, const std::function<bool(const 
     if (!routes_) {
         return "no model loaded";
     }
-    const server_http_req req{{}, {}, "/v1/chat/completions", "", body, {}, should_stop};
-    server_http_res_ptr res = routes_->post_chat_completions(req);
+    const server_http_req req{{}, {}, "/v1/chat/completions", "", prepare(body), {}, should_stop};
+    server_http_res_ptr res;
+    try {  // a request the engine rejects (e.g. a malformed earlier tool call) must not end the process
+        res = routes_->post_chat_completions(req);
+    } catch (const std::exception & e) {
+        return std::string("the engine rejected the request: ") + e.what();
+    }
     if (!res) {
         return "no response";
     }
@@ -157,8 +219,14 @@ bool host::complete(const std::string & body, const std::function<bool()> & shou
         out = "no model loaded";
         return false;
     }
-    const server_http_req req{{}, {}, "/v1/chat/completions", "", body, {}, should_stop};
-    server_http_res_ptr res = routes_->post_chat_completions(req);
+    const server_http_req req{{}, {}, "/v1/chat/completions", "", prepare(body), {}, should_stop};
+    server_http_res_ptr res;
+    try {
+        res = routes_->post_chat_completions(req);
+    } catch (const std::exception & e) {
+        out = std::string("the engine rejected the request: ") + e.what();
+        return false;
+    }
     if (!res) {
         out = "no response";
         return false;
